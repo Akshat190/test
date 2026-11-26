@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ campus: s
 
   const city = CAMPUS_CITIES[slug] ?? 'Gujarat';
   const board = info.board ? ` (${info.board})` : '';
-  const description = `${info.name} campus of Kapadia High School in ${city}: ${info.board ? `${info.board} affiliated, ` : ''}classes K-12. Facilities, timings, address and contact details.`;
+  const description = `${info.name} campus of Kapadia High School in ${city}: ${info.board ? `${info.board} affiliated, ` : ''}classes ${info.classes}. Facilities, timings, address and contact details.`;
   return pageMetadata({
     title: `${info.name} Campus${board} | Kapadia High School, ${city}`,
     description,
@@ -61,7 +61,7 @@ export default async function CampusPage({ params }: { params: Promise<{ campus:
     },
     ...(info.affiliation_number ? { identifier: info.affiliation_number } : {}),
     ...(info.photo_url ? { image: `https://kapadiahighschool.com${info.photo_url}` } : {}),
-    telephone: '+91-6354368335',
+    telephone: `+91-${info.phone}`,
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
@@ -81,32 +81,31 @@ export default async function CampusPage({ params }: { params: Promise<{ campus:
     ],
   };
 
-  const boardAnswer = info.board
-    ? `Yes. The ${info.name} campus follows the ${info.board} curriculum${info.affiliation_number ? ` and holds affiliation number ${info.affiliation_number}` : ''}.`
-    : 'The campus follows the school curriculum; call the office to confirm the current board affiliation and affiliation number.';
+  const boardAnswer = `Yes. The ${info.name} campus follows the ${info.board} curriculum${info.affiliation_number ? ` and holds affiliation number ${info.affiliation_number}` : ''}.`;
 
   const campusFaqs = [
-    {
-      q: `Which board does the ${info.name} campus follow?`,
-      a: boardAnswer,
-    },
+    ...(info.board
+      ? [{ q: `Which board does the ${info.name} campus follow?`, a: boardAnswer }]
+      : []),
     {
       q: 'What are the school timings?',
       a: `Classes run from ${info.timings ?? '8:00 am to 2:00 pm, Monday to Saturday'}. The office is open during school hours.`,
     },
     {
       q: 'Which classes are taught at this campus?',
-      a: 'Kapadia High School teaches classes from K-12, English medium, with Science, Commerce and Humanities streams at senior level.',
+      a: info.classes === 'K-12'
+        ? 'Kapadia High School teaches classes from K-12, English medium, with Science, Commerce and Humanities streams at senior level.'
+        : `The campus teaches classes from ${info.classes}, English medium.`,
     },
     {
       q: 'How do I apply for admission?',
-      a: `Call the school office on +91 6354368335 or send an enquiry from the contact page. The campus office explains the documents, fees and the next admission date.`,
+      a: `Call the school office on +91 ${info.phone} or send an enquiry from the contact page. The campus office explains the documents, fees and the next admission date.`,
     },
     {
       q: `Where is the ${info.name} campus?`,
       a: info.address
         ? `${info.address}. Directions and a map are on the contact page.`
-        : `The campus is in ${city}. Call the office on +91 6354368335 for the exact address and directions.`,
+        : `The campus is in ${city}. Call the office on +91 ${info.phone} for the exact address and directions.`,
     },
   ];
 
@@ -152,14 +151,16 @@ export default async function CampusPage({ params }: { params: Promise<{ campus:
           <div className="section-underline"></div>
           <p>
             {info.name} is one of the five campuses of Kapadia High School, a co-educational English
-            medium school founded in 1956. The campus teaches classes from K-12
+            medium school founded in 1956. The campus teaches classes from {info.classes}
             {info.board ? ` and follows the ${info.board} curriculum` : ''}
-            {info.affiliation_number ? `, affiliation number ${info.affiliation_number}` : ''}.
+            {info.affiliation_label === 'Affiliation number' && info.affiliation_number
+              ? `, affiliation number ${info.affiliation_number}`
+              : ''}.
           </p>
           <p>
-            {info.timings ? `School hours are ${info.timings}. ` : ''}
-            Admission enquiries, fee details and campus visits are handled by the school office:
-            call <a href="tel:+916354368335">+91 6354368335</a> or write to{' '}
+            School hours are {info.timings}. Admission enquiries, fee details and campus visits are
+            handled by the school office: call{' '}
+            <a href={`tel:+91${info.phone}`}>+91 {info.phone}</a> or write to{' '}
             <a href="mailto:info@kapadiahighschool.com">info@kapadiahighschool.com</a>.
           </p>
         </section>

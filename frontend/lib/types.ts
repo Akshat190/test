@@ -91,6 +91,8 @@ export type CampusInfo = {
   slug: string;
   name: string;
   board: string;
+  classes: string;
+  phone: string;
   timings: string;
   affiliation_label: string;
   affiliation_number: string;

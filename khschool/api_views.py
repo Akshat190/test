@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .campuses import CAMPUS_DEFAULTS, campus_info, find_campus
+from .campuses import CAMPUS_DEFAULTS, campus_info, find_campus, public_board
 from .forms import ContactForm
 from .models import (
     Campus,
@@ -119,7 +119,7 @@ def campuses(request):
             'id': campus.id,
             'slug': campus.slug,
             'name': campus.name,
-            'board': campus.board,
+            'board': public_board(campus.slug, campus.board),
             'affiliation_number': campus.affiliation_number,
             'timings': campus.timings,
             'address': campus.address,

@@ -285,9 +285,13 @@ class ApiTests(TestCase):
 
         fallback = self.client.get('/api/campus/shela/').json()
         self.assertEqual(fallback['name'], 'Shela')
+        self.assertEqual(fallback['board'], '')
+        self.assertEqual(fallback['classes'], 'Playgroup to Grade 8')
         self.assertEqual(fallback['affiliation_label'], 'Contact number')
         self.assertEqual(fallback['hero_image'], 'image/Shela-school-image.jpeg')
+        self.assertIn('Nitya Shanti Bhavan', fallback['address'])
         self.assertIn('Anand Elegance', fallback['address'])
+        self.assertNotIn('VIP Road', fallback['address'])
 
         self.assertEqual(self.client.get('/api/campus/unknown/').status_code, 404)
 
